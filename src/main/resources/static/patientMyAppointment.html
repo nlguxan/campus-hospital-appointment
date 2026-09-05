@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>我的预约</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h3>我的预约</h3>
+        <div id="list" class="msg">加载中...</div>
+    </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+    function statusClass(s) {
+        if (s === '已预约') return 'blue';
+        if (s === '就诊中') return 'green';
+        if (s === '已完成') return 'gray';
+        if (s === '已取消') return 'red';
+        return '';
+    }
+    async function load() {
+        const list = await api('/api/appointments/my');
+        const box = document.getElementById('list');
+        if (!list.length) { box.innerHTML = '<p class="msg">暂无预约记录</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>医生</th><th>科室</th><th>日期</th><th>时段</th><th>序号</th><th>挂号费</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+            list.map(a => `<tr>
+                <td>${esc(a.doctorName)}</td>
+                <td>${esc(a.deptName)}</td>
+                <td>${a.appointDate}</td>
+                <td>${esc(a.timeSlot)}</td>
+                <td>${a.queueNo}</td>
+                <td>${money(a.regFee)}</td>
+                <td><span class="badge ${statusClass(a.status)}">${esc(a.status)}</span></td>
+                <td>
+                    <a class="btn sm" href="patientPayment.html">去缴费</a>
+                    ${a.status === '已预约' ? `<button class="btn sm danger" onclick="cancel(${a.id})">取消</button>` : ''}
+                </td>
+            </tr>`).join('') + '</tbody></table>';
+    }
+    async function cancel(id) {
+        if (!confirm('确认取消该预约？')) return;
+        try {
+            await api('/api/appointments/' + id + '/cancel', 'POST');
+            showToast('已取消');
+            load();
+        } catch (e) { showToast(e.message, false); }
+    }
+    (async () => {
+        const me = await requireUser('patient'); if (!me) return;
+        renderNav(me);
+        await load();
+    })();
+</script>
+</body>
+</html>

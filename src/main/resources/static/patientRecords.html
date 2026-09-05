@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>病历与检查报告</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h3>我的就诊记录</h3>
+        <div id="visits" class="msg">加载中...</div>
+    </div>
+    <div class="card" id="detailCard" style="display:none">
+        <h3 id="detailTitle">就诊详情</h3>
+        <div id="record"></div>
+        <div id="reports"></div>
+    </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+    let allRecords = [], allReports = [];
+    async function load() {
+        const [visits, records, reports] = await Promise.all([
+            api('/api/patient/visits'), api('/api/patient/records'), api('/api/patient/reports')]);
+        allRecords = records; allReports = reports;
+        const box = document.getElementById('visits');
+        if (!visits.length) { box.innerHTML = '<p class="msg">暂无就诊记录</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>医生</th><th>就诊时间</th><th>症状</th><th>诊断</th><th>操作</th></tr></thead><tbody>' +
+            visits.map(v => `<tr>
+                <td>${esc(v.doctorName)}</td>
+                <td>${fmtDate(v.visitTime)}</td>
+                <td>${esc(v.complaints || '')}</td>
+                <td>${esc(v.diagnosis || '')}</td>
+                <td><button class="btn sm" onclick="showDetail(${v.id})">查看病历/报告</button></td>
+            </tr>`).join('') + '</tbody></table>';
+    }
+    function showDetail(visitId) {
+        document.getElementById('detailCard').style.display = 'block';
+        const rec = allRecords.filter(r => r.visitId === visitId);
+        const reps = allReports.filter(r => r.visitId === visitId);
+        document.getElementById('detailTitle').textContent = '就诊详情 #' + visitId;
+        document.getElementById('record').innerHTML =
+            (rec.length
+                ? `<div class="card" style="margin:0"><strong>电子病历</strong><p style="margin-top:8px">现病史：${esc(rec[0].medicalHistory || '')}</p>
+                   <p>检查建议：${esc(rec[0].checkAdvice || '')}</p><p>医嘱：${esc(rec[0].treatment || '')}</p>
+                   <p>病历内容：${esc(rec[0].content || '')}</p></div>`
+                : '<p class="msg">医生尚未填写病历</p>');
+        document.getElementById('reports').innerHTML = (reps.length
+            ? '<div class="card" style="margin:16px 0 0"><strong>检查报告</strong>' + reps.map(r =>
+                `<p style="margin-top:8px">${esc(r.itemName)}（${esc(r.status)}）：${esc(r.result || '结果待出')}</p>`).join('') + '</div>'
+            : '<p class="msg" style="text-align:left">暂无检查报告</p>');
+        window.scrollTo(0, document.getElementById('detailCard').offsetTop);
+    }
+    (async () => {
+        const me = await requireUser('patient'); if (!me) return;
+        renderNav(me);
+        await load();
+    })();
+</script>
+</body>
+</html>

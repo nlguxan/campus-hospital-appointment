@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>病历录入</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div id="patientCard" class="card"></div>
+    <div class="card">
+        <h3>问诊与诊断</h3>
+        <div class="form-group"><label>主诉/症状 *</label><textarea id="complaints" rows="2"></textarea></div>
+        <div class="form-group"><label>诊断结论 *</label><textarea id="diagnosis" rows="2"></textarea></div>
+        <button class="btn" onclick="saveDiagnosis()">保存问诊</button>
+    </div>
+    <div class="card">
+        <h3>电子病历</h3>
+        <div class="form-group"><label>现病史</label><textarea id="medicalHistory" rows="2"></textarea></div>
+        <div class="form-group"><label>检查建议</label><textarea id="checkAdvice" rows="2"></textarea></div>
+        <div class="form-group"><label>医嘱</label><textarea id="treatment" rows="2"></textarea></div>
+        <div class="form-group"><label>病历内容</label><textarea id="content" rows="3"></textarea></div>
+        <button class="btn" onclick="saveRecord()">保存病历</button>
+    </div>
+    <div class="card">
+        <h3>检查项目</h3>
+        <div class="inline">
+            <input id="checkName" placeholder="检查项目名称" style="width:200px">
+            <input id="checkFee" type="number" placeholder="费用(默认100)" style="width:120px">
+            <button class="btn sm" onclick="openCheck()">开具检查</button>
+        </div>
+        <div id="checks" style="margin-top:14px"></div>
+    </div>
+    <div class="card">
+        <h3>开具处方</h3>
+        <div class="inline">
+            <select id="medSel"></select>
+            <input id="qty" type="number" value="1" style="width:80px" title="数量">
+            <input id="usage" placeholder="用法用量" style="width:200px">
+            <button class="btn sm" onclick="addMed()">添加</button>
+        </div>
+        <div id="cart" style="margin-top:14px"></div>
+        <button class="btn green" style="margin-top:12px" onclick="submitPrescription()">提交处方</button>
+    </div>
+    <div class="card" style="text-align:center">
+        <button class="btn danger" onclick="finishVisit()">结束本次就诊</button>
+    </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+    let visitId = new URLSearchParams(location.search).get('visitId');
+    let visit = null, medicines = [], cart = [];
+
+    (async () => {
+        const me = await requireUser('doctor'); if (!me) return;
+        renderNav(me);
+        if (!visitId) { showToast('缺少就诊记录', false); history.back(); return; }
+        visit = await api('/api/doctor/visit/' + visitId);
+        renderPatient();
+        loadChecks();
+        medicines = await api('/api/doctor/medicines');
+        renderMedSelect();
+    })();
+
+    async function renderPatient() {
+        const p = await api('/api/doctor/patient/' + visit.patientId);
+        document.getElementById('patientCard').innerHTML =
+            `<h3>接诊病人</h3>
+             <p>姓名：${esc(visit.patientName || '')}　性别：${esc(p.gender)}　年龄：${p.age}</p>
+             <p>过敏史：${esc(p.allergy || '无')}</p>
+             <p>住址：${esc(p.address || '')}</p>
+             <p>就诊时间：${fmtDate(visit.visitTime)}</p>`;
+    }
+
+    async function saveDiagnosis() {
+        try {
+            await api('/api/doctor/visit/' + visitId + '/diagnosis', 'POST',
+                { complaints: document.getElementById('complaints').value, diagnosis: document.getElementById('diagnosis').value });
+            showToast('问诊已保存');
+        } catch (e) { showToast(e.message, false); }
+    }
+
+    async function saveRecord() {
+        try {
+            await api('/api/doctor/visit/' + visitId + '/record', 'POST', {
+                medicalHistory: document.getElementById('medicalHistory').value,
+                checkAdvice: document.getElementById('checkAdvice').value,
+                treatment: document.getElementById('treatment').value,
+                content: document.getElementById('content').value
+            });
+            showToast('病历已保存');
+        } catch (e) { showToast(e.message, false); }
+    }
+
+    async function openCheck() {
+        const itemName = document.getElementById('checkName').value.trim();
+        if (!itemName) { showToast('请填写检查项目', false); return; }
+        const fee = document.getElementById('checkFee').value ? Number(document.getElementById('checkFee').value) : null;
+        try {
+            await api('/api/doctor/visit/' + visitId + '/check', 'POST', { itemName, fee });
+            document.getElementById('checkName').value = '';
+            showToast('检查已开具，已生成缴费单');
+            loadChecks();
+        } catch (e) { showToast(e.message, false); }
+    }
+
+    async function loadChecks() {
+        const reports = await api('/api/doctor/visit/' + visitId + '/reports');
+        const box = document.getElementById('checks');
+        if (!reports.length) { box.innerHTML = '<p class="msg" style="text-align:left">暂无检查项目</p>'; return; }
+        box.innerHTML = '<table><thead><tr><th>项目</th><th>状态</th><th>结果</th><th>操作</th></tr></thead><tbody>' +
+            reports.map(r => `<tr>
+                <td>${esc(r.itemName)}</td>
+                <td><span class="badge ${r.status==='待出'?'blue':'green'}">${esc(r.status)}</span></td>
+                <td>${esc(r.result || '')}</td>
+                <td>${r.status==='待出' ? `<input id="res_${r.id}" placeholder="录入检查结果" style="width:160px">
+                    <button class="btn sm" onclick="recordResult(${r.id})">录入结果</button>` : '已出'}</td>
+            </tr>`).join('') + '</tbody></table>';
+    }
+
+    async function recordResult(reportId) {
+        const result = document.getElementById('res_' + reportId).value.trim();
+        if (!result) { showToast('请输入检查结果', false); return; }
+        try { await api('/api/doctor/check/' + reportId + '/result', 'POST', { result }); showToast('结果已录入'); loadChecks(); }
+        catch (e) { showToast(e.message, false); }
+    }
+
+    function renderMedSelect() {
+        document.getElementById('medSel').innerHTML = medicines.map(m =>
+            `<option value="${m.id}">${esc(m.name)} ${money(m.price)}元/库存${m.stock}</option>`).join('');
+    }
+
+    function addMed() {
+        const id = Number(document.getElementById('medSel').value);
+        const m = medicines.find(x => x.id === id);
+        const qty = Number(document.getElementById('qty').value) || 1;
+        const usage = document.getElementById('usage').value.trim();
+        if (!usage) { showToast('请填写用法用量', false); return; }
+        if (qty <= 0) { showToast('数量必须大于0', false); return; }
+        cart.push({ medicineId: m.id, name: m.name, quantity: qty, usage, price: m.price });
+        document.getElementById('usage').value = '';
+        renderCart();
+    }
+
+    function renderCart() {
+        const box = document.getElementById('cart');
+        if (!cart.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<table><thead><tr><th>药品</th><th>数量</th><th>用法用量</th><th>操作</th></tr></thead><tbody>' +
+            cart.map((c, i) => `<tr>
+                <td>${esc(c.name)}</td><td>${c.quantity}</td><td>${esc(c.usage)}</td>
+                <td><button class="btn sm danger" onclick="removeMed(${i})">移除</button></td>
+            </tr>`).join('') + '</tbody></table>';
+    }
+
+    function removeMed(i) { cart.splice(i, 1); renderCart(); }
+
+    async function submitPrescription() {
+        if (!cart.length) { showToast('处方为空，请添加药品', false); return; }
+        try {
+            await api('/api/prescriptions', 'POST', { visitId, items: cart });
+            cart = []; renderCart();
+            showToast('处方已提交，已扣减库存并生成缴费单');
+        } catch (e) { showToast(e.message, false); }
+    }
+
+    async function finishVisit() {
+        if (!confirm('确认结束本次就诊？')) return;
+        try {
+            await api('/api/doctor/visit/' + visitId + '/finish', 'POST');
+            showToast('本次就诊已完成');
+            setTimeout(() => location.href = 'doctorReception.html', 800);
+        } catch (e) { showToast(e.message, false); }
+    }
+</script>
+</body>
+</html>

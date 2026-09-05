@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>科室与医生管理</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h3>科室管理</h3>
+        <div class="inline">
+            <input id="deptName" placeholder="科室名称" style="width:180px">
+            <input id="deptLoc" placeholder="位置" style="width:160px">
+            <input id="deptDesc" placeholder="简介" style="width:260px">
+            <button class="btn sm" onclick="saveDept()">新增/保存科室</button>
+            <button class="btn sm gray" onclick="resetDeptForm()">清空</button>
+        </div>
+        <div id="deptTable" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+        <h3>医生管理</h3>
+        <div class="inline" style="margin-bottom:10px">
+            <select id="docDept"></select>
+            <input id="docName" placeholder="医生姓名" style="width:120px">
+            <input id="docTitle" placeholder="职称" style="width:120px">
+            <input id="docSpec" placeholder="擅长" style="width:150px">
+            <input id="docIntro" placeholder="简介" style="width:150px">
+        </div>
+        <div class="inline">
+            <input id="docRegFee" type="number" placeholder="挂号费" style="width:100px">
+            <input id="docQuota" type="number" placeholder="日限号(默认30)" style="width:120px">
+            <input id="docUser" placeholder="登录用户名(新增)" style="width:150px">
+            <input id="docPwd" placeholder="登录密码(新增)" style="width:150px">
+            <button class="btn sm" onclick="saveDoc()">新增/保存医生</button>
+            <button class="btn sm gray" onclick="resetDocForm()">清空</button>
+        </div>
+        <div id="docTable" style="margin-top:14px"></div>
+    </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+    let departments = [], doctors = [];
+
+    async function load() {
+        [departments, doctors] = await Promise.all([api('/api/departments'), api('/api/doctors')]);
+        document.getElementById('docDept').innerHTML = departments.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join('');
+        renderDeptTable(); renderDocTable();
+    }
+
+    function renderDeptTable() {
+        document.getElementById('deptTable').innerHTML = '<table><thead><tr><th>名称</th><th>位置</th><th>简介</th><th>操作</th></tr></thead><tbody>' +
+            departments.map(d => `<tr><td>${esc(d.name)}</td><td>${esc(d.location||'')}</td><td>${esc(d.description||'')}</td>
+                <td><button class="btn sm gray" onclick="editDept(${d.id})">编辑</button>
+                    <button class="btn sm danger" onclick="deleteDept(${d.id})">删除</button></td></tr>`).join('') + '</tbody></table>';
+    }
+
+    function editDept(id) {
+        const d = departments.find(x => x.id === id);
+        document.getElementById('deptName').value = d.name;
+        document.getElementById('deptLoc').value = d.location || '';
+        document.getElementById('deptDesc').value = d.description || '';
+        window._deptId = id;
+    }
+
+    async function saveDept() {
+        const body = {
+            id: window._deptId || null,
+            name: document.getElementById('deptName').value.trim(),
+            location: document.getElementById('deptLoc').value.trim(),
+            description: document.getElementById('deptDesc').value.trim()
+        };
+        if (!body.name) { showToast('科室名称不能为空', false); return; }
+        try { await api('/api/admin/departments', 'POST', body); showToast('保存成功'); resetDeptForm(); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+    function resetDeptForm() {
+        window._deptId = null;
+        ['deptName','deptLoc','deptDesc'].forEach(id => document.getElementById(id).value = '');
+    }
+    async function deleteDept(id) {
+        if (!confirm('确认删除该科室？')) return;
+        try { await api('/api/admin/departments/' + id, 'DELETE'); showToast('已删除'); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+
+    function renderDocTable() {
+        document.getElementById('docTable').innerHTML = '<table><thead><tr><th>姓名</th><th>科室</th><th>职称</th><th>挂号费</th><th>日限号</th><th>操作</th></tr></thead><tbody>' +
+            doctors.map(d => `<tr><td>${esc(d.realName || d.title)}</td><td>${esc(d.deptName||'')}</td><td>${esc(d.title)}</td>
+                <td>${money(d.regFee)}</td><td>${d.dailyQuota}</td>
+                <td><button class="btn sm gray" onclick="editDoc(${d.id})">编辑</button>
+                    <button class="btn sm danger" onclick="deleteDoc(${d.id})">删除</button></td></tr>`).join('') + '</tbody></table>';
+    }
+
+    function editDoc(id) {
+        const d = doctors.find(x => x.id === id);
+        window._docId = id;
+        document.getElementById('docDept').value = d.deptId;
+        document.getElementById('docName').value = d.realName || '';
+        document.getElementById('docTitle').value = d.title || '';
+        document.getElementById('docSpec').value = d.specialty || '';
+        document.getElementById('docIntro').value = d.intro || '';
+        document.getElementById('docRegFee').value = d.regFee;
+        document.getElementById('docQuota').value = d.dailyQuota;
+        document.getElementById('docUser').value = '';
+        document.getElementById('docPwd').value = '';
+    }
+
+    async function saveDoc() {
+        const body = {
+            id: window._docId || null,
+            realName: document.getElementById('docName').value.trim(),
+            deptId: Number(document.getElementById('docDept').value),
+            title: document.getElementById('docTitle').value.trim(),
+            specialty: document.getElementById('docSpec').value.trim(),
+            intro: document.getElementById('docIntro').value.trim(),
+            regFee: Number(document.getElementById('docRegFee').value) || 0,
+            dailyQuota: Number(document.getElementById('docQuota').value) || 30,
+            username: document.getElementById('docUser').value.trim(),
+            password: document.getElementById('docPwd').value
+        };
+        if (!body.deptId || !body.title) { showToast('请填写科室与职称', false); return; }
+        try { await api('/api/admin/doctors', 'POST', body); showToast('保存成功'); resetDocForm(); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+    function resetDocForm() {
+        window._docId = null;
+        ['docName','docTitle','docSpec','docIntro','docRegFee','docQuota','docUser','docPwd'].forEach(id => document.getElementById(id).value = '');
+    }
+    async function deleteDoc(id) {
+        if (!confirm('确认删除该医生？')) return;
+        try { await api('/api/admin/doctors/' + id, 'DELETE'); showToast('已删除'); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+
+    (async () => {
+        const me = await requireUser('admin'); if (!me) return;
+        renderNav(me);
+        await load();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>药品与物资管理</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h3>药品管理</h3>
+        <div class="inline">
+            <input id="mName" placeholder="药品名称" style="width:160px">
+            <input id="mSpec" placeholder="规格" style="width:150px">
+            <input id="mUnit" placeholder="单位" style="width:80px">
+            <input id="mPrice" type="number" placeholder="单价" style="width:100px">
+            <input id="mStock" type="number" placeholder="库存" style="width:100px">
+            <select id="mStatus"><option>在用</option><option>停用</option></select>
+            <button class="btn sm" onclick="saveMed()">新增/保存</button>
+            <button class="btn sm gray" onclick="resetMedForm()">清空</button>
+        </div>
+        <div id="medTable" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+        <h3>物资管理</h3>
+        <div class="inline">
+            <input id="tName" placeholder="物资名称" style="width:160px">
+            <select id="tCat"><option value="耗材">耗材</option><option value="设备">设备</option></select>
+            <input id="tSpec" placeholder="规格" style="width:150px">
+            <input id="tUnit" placeholder="单位" style="width:80px">
+            <input id="tQty" type="number" placeholder="数量" style="width:100px">
+            <input id="tPrice" type="number" placeholder="单价" style="width:100px">
+            <button class="btn sm" onclick="saveMat()">新增/保存</button>
+            <button class="btn sm gray" onclick="resetMatForm()">清空</button>
+        </div>
+        <div id="matTable" style="margin-top:14px"></div>
+    </div>
+</div>
+<script src="js/common.js"></script>
+<script>
+    let medicines = [], materials = [];
+
+    async function load() {
+        [medicines, materials] = await Promise.all([api('/api/medicines'), api('/api/materials')]);
+        renderMedTable(); renderMatTable();
+    }
+
+    function renderMedTable() {
+        document.getElementById('medTable').innerHTML = '<table><thead><tr><th>名称</th><th>规格</th><th>单位</th><th>单价</th><th>库存</th><th>状态</th><th>操作</th></tr></thead><tbody>' +
+            medicines.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.spec)}</td><td>${esc(m.unit)}</td>
+                <td>${money(m.price)}</td><td>${m.stock}</td><td><span class="badge ${m.status==='在用'?'green':'gray'}">${esc(m.status)}</span></td>
+                <td><button class="btn sm gray" onclick="editMed(${m.id})">编辑</button>
+                    <button class="btn sm blue" onclick="addStock(${m.id})">入库</button>
+                    <button class="btn sm danger" onclick="deleteMed(${m.id})">删除</button></td></tr>`).join('') + '</tbody></table>';
+    }
+
+    function editMed(id) {
+        const m = medicines.find(x => x.id === id);
+        window._medId = id;
+        document.getElementById('mName').value = m.name;
+        document.getElementById('mSpec').value = m.spec;
+        document.getElementById('mUnit').value = m.unit;
+        document.getElementById('mPrice').value = m.price;
+        document.getElementById('mStock').value = m.stock;
+        document.getElementById('mStatus').value = m.status;
+    }
+    function resetMedForm() { window._medId = null; ['mName','mSpec','mUnit','mPrice','mStock','mStatus'].forEach(id => { if(id!=='mStatus') document.getElementById(id).value=''; }); }
+
+    async function saveMed() {
+        const body = {
+            id: window._medId || null,
+            name: document.getElementById('mName').value.trim(),
+            spec: document.getElementById('mSpec').value.trim(),
+            unit: document.getElementById('mUnit').value.trim(),
+            price: Number(document.getElementById('mPrice').value) || 0,
+            stock: Number(document.getElementById('mStock').value) || 0,
+            status: document.getElementById('mStatus').value
+        };
+        if (!body.name) { showToast('药品名称不能为空', false); return; }
+        try { await api('/api/admin/medicines', 'POST', body); showToast('保存成功'); resetMedForm(); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+    async function addStock(id) {
+        const qty = prompt('请输入入库数量：');
+        if (!qty) return;
+        try { await api('/api/admin/medicines/' + id + '/stock', 'POST', { quantity: Number(qty) }); showToast('已入库'); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+    async function deleteMed(id) {
+        if (!confirm('确认删除该药品？')) return;
+        try { await api('/api/admin/medicines/' + id, 'DELETE'); showToast('已删除'); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+
+    function renderMatTable() {
+        document.getElementById('matTable').innerHTML = '<table><thead><tr><th>名称</th><th>类别</th><th>规格</th><th>单位</th><th>数量</th><th>单价</th><th>操作</th></tr></thead><tbody>' +
+            materials.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.category)}</td><td>${esc(t.spec||'')}</td><td>${esc(t.unit)}</td>
+                <td>${t.quantity}</td><td>${money(t.price)}</td>
+                <td><button class="btn sm gray" onclick="editMat(${t.id})">编辑</button>
+                    <button class="btn sm danger" onclick="deleteMat(${t.id})">删除</button></td></tr>`).join('') + '</tbody></table>';
+    }
+    function editMat(id) {
+        const t = materials.find(x => x.id === id);
+        window._matId = id;
+        document.getElementById('tName').value = t.name;
+        document.getElementById('tCat').value = t.category;
+        document.getElementById('tSpec').value = t.spec || '';
+        document.getElementById('tUnit').value = t.unit;
+        document.getElementById('tQty').value = t.quantity;
+        document.getElementById('tPrice').value = t.price;
+    }
+    function resetMatForm() { window._matId = null; ['tName','tCat','tSpec','tUnit','tQty','tPrice'].forEach(id => { if(id!=='tCat') document.getElementById(id).value=''; }); }
+
+    async function saveMat() {
+        const body = {
+            id: window._matId || null,
+            name: document.getElementById('tName').value.trim(),
+            category: document.getElementById('tCat').value,
+            spec: document.getElementById('tSpec').value.trim(),
+            unit: document.getElementById('tUnit').value.trim(),
+            quantity: Number(document.getElementById('tQty').value) || 0,
+            price: Number(document.getElementById('tPrice').value) || 0
+        };
+        if (!body.name) { showToast('物资名称不能为空', false); return; }
+        try { await api('/api/admin/materials', 'POST', body); showToast('保存成功'); resetMatForm(); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+    async function deleteMat(id) {
+        if (!confirm('确认删除该物资？')) return;
+        try { await api('/api/admin/materials/' + id, 'DELETE'); showToast('已删除'); load(); }
+        catch (e) { showToast(e.message, false); }
+    }
+
+    (async () => {
+        const me = await requireUser('admin'); if (!me) return;
+        renderNav(me);
+        await load();
+    })();
+</script>
+</body>
+</html>

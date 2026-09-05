@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>登录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-wrap">
+    <div class="auth-box">
+        <h2>校医院预约管理系统</h2>
+        <form id="f">
+            <div class="form-group">
+                <label>用户名</label>
+                <input id="username" placeholder="请输入用户名" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password">
+            </div>
+            <button class="btn" style="width:100%">登 录</button>
+        </form>
+        <p class="tip">还没有账号？<a href="register.html">病人注册</a><br>
+            演示：管理员 admin/admin123　医生 doctor1/doctor123　病人 lisi/patient123</p>
+    </div>
+    <script src="js/common.js"></script>
+    <script>
+        document.getElementById('f').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (!username || !password) { showToast('请输入用户名和密码', false); return; }
+            try {
+                const me = await login(username, password);
+                showToast('登录成功');
+                setTimeout(() => location.href = homeOf(me.role), 400);
+            } catch (err) {
+                showToast(err.message, false);
+            }
+        });
+    </script>
+</body>
+</html>
