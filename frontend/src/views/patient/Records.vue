@@ -29,7 +29,7 @@
 
             <div v-if="myReports.length" class="card" style="margin:16px 0 0"><strong>检查报告</strong>
                 <p v-for="r in myReports" :key="r.id" style="margin-top:8px">
-                    {{ r.itemName }}（{{ r.status }}）：{{ r.result || '结果待出' }}
+                    {{ r.itemName }}（{{ r.status }}）：{{ r.result || '报告待出' }}
                 </p>
             </div>
             <p v-else class="msg" style="text-align:left">暂无检查报告</p>

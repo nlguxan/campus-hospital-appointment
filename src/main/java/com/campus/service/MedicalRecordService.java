@@ -95,6 +95,16 @@ public class MedicalRecordService {
                 && (content == null || content.isBlank())) {
             throw new BizException("病历内容不能为空，请至少填写一项");
         }
+        // 一份就诊记录对应一份病历：已存在则更新，不存在才新增
+        MedicalRecord exist = medicalRecordMapper.selectByVisit(visitId);
+        if (exist != null) {
+            exist.setMedicalHistory(medicalHistory);
+            exist.setCheckAdvice(checkAdvice);
+            exist.setTreatment(treatment);
+            exist.setContent(content);
+            medicalRecordMapper.update(exist);
+            return exist;
+        }
         MedicalRecord record = new MedicalRecord();
         record.setVisitId(visitId);
         record.setMedicalHistory(medicalHistory);

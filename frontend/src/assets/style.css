@@ -56,8 +56,9 @@ tr:hover td { background: #fafbfd; }
 
 .link-btn { background: none; border: none; color: #fff; cursor: pointer; font-size: 13px; }
 .link-btn.red { color: #e5484d; }
-.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2f6fed, #5b9df5); }
-.auth-box { width: 380px; background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #2f6fed, #5b9df5); }
+/* 用 max-width 而非固定 width，避免在 375px 等窄屏上溢出 */
+.auth-box { width: 100%; max-width: 380px; background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
 .auth-box h2 { text-align: center; margin-bottom: 20px; color: #2f6fed; }
 .auth-box .tip { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
 .auth-box .tip a { color: #2f6fed; }
@@ -68,3 +69,32 @@ tr:hover td { background: #fafbfd; }
 .badge.green { background: #e6f7ee; color: #18a058; }
 .badge.red { background: #fde8e8; color: #e5484d; }
 .badge.gray { background: #f0f0f0; color: #888; }
+
+/* =========================================================
+   移动端适配（满足非功能性需求：PC 端与移动端网页均可正常使用）
+   ========================================================= */
+@media (max-width: 768px) {
+    /* 顶部导航：品牌独占一行，菜单换行，避免挤爆 */
+    .topnav { height: auto; flex-wrap: wrap; padding: 8px 12px; gap: 6px; }
+    .topnav .brand { font-size: 15px; width: 100%; }
+    .topnav .menu { display: flex; flex-wrap: wrap; gap: 2px; flex: 1 1 auto; }
+    .topnav .menu a { margin: 0; padding: 4px 6px; font-size: 13px; }
+    .topnav .userinfo { font-size: 13px; }
+
+    /* 容器与卡片内边距收窄 */
+    .container { margin: 12px auto; padding: 0 10px; }
+    .card { padding: 14px; overflow-x: auto; }  /* 宽表格在卡片内横向滚动，不撑破页面 */
+
+    /* 数据表格：缩小字号并允许横向滚动 */
+    table { font-size: 13px; min-width: 560px; }
+    th, td { padding: 8px; white-space: nowrap; }
+
+    /* 卡片列表、表单单行改为纵向堆叠 */
+    .cards { grid-template-columns: 1fr; }
+    .inline { flex-direction: column; align-items: stretch; }
+    .inline input, .inline select, .inline textarea { width: 100% !important; }
+    .inline .btn { width: 100%; }
+
+    /* 输入控件字号不小于 15px，避免移动端聚焦时自动放大 */
+    .form-group input, .form-group select, .form-group textarea { font-size: 15px; }
+}

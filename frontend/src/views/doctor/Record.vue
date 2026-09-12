@@ -5,6 +5,14 @@
             <p>姓名：{{ visit.patientName || '' }}　性别：{{ patient.gender }}　年龄：{{ patient.age }}</p>
             <p>过敏史：{{ patient.allergy || '无' }}</p>
             <p>就诊时间：{{ fmt(visit.visitTime) }}</p>
+            <p style="margin-top:8px">既往病史：</p>
+            <div v-if="history.length" style="margin-left:14px">
+                <p v-for="h in history" :key="h.id" style="color:#666;font-size:13px">
+                    {{ (h.visitTime || '').slice(0, 10) }}　诊断：{{ h.diagnosis || '—' }}
+                    <span v-if="h.complaints">（主诉：{{ h.complaints }}）</span>
+                </p>
+            </div>
+            <p v-else style="color:#888;font-size:13px;margin-left:14px">无既往就诊记录</p>
         </div>
 
         <div class="card">
@@ -93,6 +101,7 @@ const visitId = route.query.visitId
 
 const visit = ref({})
 const patient = ref({})
+const history = ref([])
 const medicines = ref([])
 const checks = ref([])
 const diagnosis = reactive({ complaints: '', diagnosis: '' })
@@ -112,6 +121,9 @@ onMounted(async () => {
     if (!visitId) { alert('缺少就诊记录'); router.push('/doctor/reception'); return }
     visit.value = await api.get('/api/doctor/visit/' + visitId)
     patient.value = await api.get('/api/doctor/patient/' + visit.value.patientId)
+    // 既往病史：该病人历史就诊记录(排除本次)
+    const vs = await api.get('/api/doctor/patient/' + visit.value.patientId + '/visits')
+    history.value = vs.filter(v => v.id !== Number(visitId))
     await loadChecks()
     medicines.value = await api.get('/api/doctor/medicines')
     selMedId.value = medicines.value[0]?.id

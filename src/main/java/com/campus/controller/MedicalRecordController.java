@@ -48,6 +48,13 @@ public class MedicalRecordController {
         return Result.ok(medicalRecordService.getPatient(patientId));
     }
 
+    /** 医生查看该病人的历史就诊记录，用于病历录入页展示"既往病史" */
+    @GetMapping("/doctor/patient/{patientId}/visits")
+    public Result<List<Visit>> patientVisits(@PathVariable Long patientId, HttpSession session) {
+        AuthUtil.requireDoctor(session);
+        return Result.ok(medicalRecordService.listVisits(patientId));
+    }
+
     @PostMapping("/doctor/visit/{visitId}/diagnosis")
     public Result<Void> saveDiagnosis(@PathVariable Long visitId, @RequestBody Map<String, String> body, HttpSession session) {
         AuthUtil.requireDoctor(session);

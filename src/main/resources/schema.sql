@@ -66,7 +66,7 @@ CREATE TABLE t_doctor (
 CREATE TABLE t_department (
     id          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '科室ID',
     name        VARCHAR(50)  NOT NULL COMMENT '科室名称(唯一)',
-    location    VARCHAR(50)  NULL COMMENT '位置',
+    location    VARCHAR(50)  NOT NULL COMMENT '科室地址(必填)',
     description VARCHAR(200) NULL COMMENT '简介',
     PRIMARY KEY (id),
     UNIQUE KEY uk_name (name)
