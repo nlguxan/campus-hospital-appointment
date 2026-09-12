@@ -23,9 +23,6 @@ public class Patient {
     /** 年龄 */
     private Integer age;
 
-    /** 住址 */
-    private String address;
-
     /** 过敏史 */
     private String allergy;
 }

@@ -39,6 +39,9 @@ public class Appointment {
     /** 状态 已预约/就诊中/已取消/已完成 */
     private String status;
 
+    /** 关联挂号费缴费单状态(展示用，关联查询填充)：待缴费/已缴费/已取消 */
+    private String payStatus;
+
     /** 预约时间 */
     private LocalDateTime createTime;
 

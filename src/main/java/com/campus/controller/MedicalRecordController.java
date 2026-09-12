@@ -1,6 +1,7 @@
 package com.campus.controller;
 
 import com.campus.common.AuthUtil;
+import com.campus.common.BizException;
 import com.campus.common.Result;
 import com.campus.dto.UserVO;
 import com.campus.entity.CheckReport;
@@ -67,7 +68,16 @@ public class MedicalRecordController {
     public Result<CheckReport> openCheckItem(@PathVariable Long visitId, @RequestBody Map<String, Object> body, HttpSession session) {
         AuthUtil.requireDoctor(session);
         String itemName = (String) body.get("itemName");
-        BigDecimal fee = body.get("fee") == null ? null : new BigDecimal(body.get("fee").toString());
+        // 费用可为空(前端输入框留空会传空字符串)，为空时按服务端默认值处理；非数字则给出明确提示
+        BigDecimal fee = null;
+        Object rawFee = body.get("fee");
+        if (rawFee != null && !rawFee.toString().isBlank()) {
+            try {
+                fee = new BigDecimal(rawFee.toString().trim());
+            } catch (NumberFormatException e) {
+                throw new BizException("检查费用格式不正确");
+            }
+        }
         return Result.ok(medicalRecordService.openCheckItem(visitId, itemName, fee));
     }
 

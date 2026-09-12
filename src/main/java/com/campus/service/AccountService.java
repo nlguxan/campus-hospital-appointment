@@ -74,7 +74,6 @@ public class AccountService {
         patient.setIdCard(dto.getIdCard());
         patient.setGender(dto.getGender());
         patient.setAge(dto.getAge());
-        patient.setAddress(dto.getAddress());
         patient.setAllergy(dto.getAllergy());
         patientMapper.insert(patient);
     }
@@ -128,28 +127,46 @@ public class AccountService {
         return userMapper.selectByStatus(Constants.USER_PENDING);
     }
 
-    /** 查询用户列表，可按角色过滤 */
+    /** 查询用户列表，可按角色过滤；不包含"待审核"用户(待审核仅在待审核列表中处理，防止绕过审核) */
     public List<User> listUsers(String role) {
         if (role != null && !role.isBlank()) {
-            return userMapper.selectByRole(role.trim());
+            return userMapper.selectByRoleExcludingStatus(role.trim(), Constants.USER_PENDING);
         }
-        return userMapper.selectAll();
+        return userMapper.selectAllExcludingStatus(Constants.USER_PENDING);
     }
 
-    /** 审核：通过 → 正常；不通过 → 保持待审核(便于重新提交) */
+    /** 审核：通过 → 正常；不通过 → 删除该注册申请(含病人档案) */
+    @Transactional
     public void audit(Long userId, boolean pass) {
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new BizException("目标用户不存在");
         }
-        userMapper.updateStatus(userId, pass ? Constants.USER_NORMAL : Constants.USER_PENDING);
+        if (!Constants.USER_PENDING.equals(user.getStatus())) {
+            throw new BizException("该用户不在待审核状态");
+        }
+        if (pass) {
+            userMapper.updateStatus(userId, Constants.USER_NORMAL);
+        } else {
+            Patient p = patientMapper.selectByUserId(userId);
+            if (p != null) {
+                patientMapper.delete(p.getId());
+            }
+            userMapper.deleteById(userId);
+        }
     }
 
-    /** 冻结/解冻 */
+    /**
+     * 冻结/解冻。
+     * 待审核用户不可被冻结/解冻——否则"冻结→解冻"会直接把待审核账户变为"正常"，绕过审核。
+     */
     public void freeze(Long userId, boolean frozen) {
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new BizException("目标用户不存在");
+        }
+        if (Constants.USER_PENDING.equals(user.getStatus())) {
+            throw new BizException("该用户尚未审核，请先在待审核列表中处理");
         }
         userMapper.updateStatus(userId, frozen ? Constants.USER_FROZEN : Constants.USER_NORMAL);
     }

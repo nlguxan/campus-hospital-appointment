@@ -3,7 +3,7 @@
         <div class="card">
             <h3>接诊病人</h3>
             <p>姓名：{{ visit.patientName || '' }}　性别：{{ patient.gender }}　年龄：{{ patient.age }}</p>
-            <p>过敏史：{{ patient.allergy || '无' }}　住址：{{ patient.address || '' }}</p>
+            <p>过敏史：{{ patient.allergy || '无' }}</p>
             <p>就诊时间：{{ fmt(visit.visitTime) }}</p>
         </div>
 

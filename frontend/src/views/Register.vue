@@ -14,7 +14,6 @@
                 </div>
                 <div class="form-group"><label>身份证号 *</label><input v-model="form.idCard" placeholder="18位身份证号"></div>
                 <div class="form-group"><label>手机号 *</label><input v-model="form.phone" placeholder="11位手机号"></div>
-                <div class="form-group"><label>住址</label><input v-model="form.address"></div>
                 <div class="form-group"><label>过敏史</label><input v-model="form.allergy" placeholder="无则留空"></div>
                 <button class="btn" style="width:100%">注 册</button>
             </form>
@@ -31,7 +30,7 @@ import api from '../api'
 const router = useRouter()
 const form = reactive({
     username: '', password: '', confirmPassword: '', realName: '', gender: '男',
-    age: 20, idCard: '', phone: '', address: '', allergy: ''
+    age: 20, idCard: '', phone: '', allergy: ''
 })
 
 async function submit() {

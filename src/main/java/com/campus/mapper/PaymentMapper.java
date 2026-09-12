@@ -3,6 +3,7 @@ package com.campus.mapper;
 import com.campus.entity.Payment;
 import org.apache.ibatis.annotations.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -38,4 +39,14 @@ public interface PaymentMapper {
     @Update("UPDATE t_payment SET status = #{status}, pay_time = #{payTime} WHERE id = #{id}")
     int updateStatus(@Param("id") Long id, @Param("status") String status,
                      @Param("payTime") LocalDateTime payTime);
+
+    /** 已缴费金额合计(统计报表用) */
+    @Select("SELECT COALESCE(SUM(total_amount), 0) FROM t_payment WHERE status = '已缴费'")
+    BigDecimal sumPaidAmount();
+
+    /** 各科室预约量统计(统计报表用) */
+    @Select("SELECT d.name AS deptName, COUNT(a.id) AS cnt FROM t_department d " +
+            "LEFT JOIN t_appointment a ON a.dept_id = d.id " +
+            "GROUP BY d.id, d.name ORDER BY d.id")
+    List<java.util.Map<String, Object>> countAppointByDept();
 }

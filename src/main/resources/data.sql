@@ -31,14 +31,14 @@ INSERT INTO t_doctor (id, user_id, dept_id, title, specialty, intro, reg_fee, da
 -- 张三：待审核（用于演示管理员审核）
 INSERT INTO t_user (id, username, password, role, status, real_name, phone) VALUES
     (4, 'zhangsan', SHA2('patient123', 256), 'patient', '待审核', '张三', '13800000001');
-INSERT INTO t_patient (id, user_id, id_card, gender, age, address, allergy) VALUES
-    (1, 4, '110101199001011234', '男', 34, '北京市海淀区某小区', '青霉素过敏');
+INSERT INTO t_patient (id, user_id, id_card, gender, age, allergy) VALUES
+    (1, 4, '110101199001011234', '男', 34, '青霉素过敏');
 
 -- 李四：审核通过(正常)，可用于预约挂号演示
 INSERT INTO t_user (id, username, password, role, status, real_name, phone) VALUES
     (5, 'lisi', SHA2('patient123', 256), 'patient', '正常', '李四', '13800000002');
-INSERT INTO t_patient (id, user_id, id_card, gender, age, address, allergy) VALUES
-    (2, 5, '110101199202022345', '女', 32, '北京市朝阳区某小区', NULL);
+INSERT INTO t_patient (id, user_id, id_card, gender, age, allergy) VALUES
+    (2, 5, '110101199202022345', '女', 32, NULL);
 
 -- ---------- 药品 ----------
 INSERT INTO t_medicine (id, name, spec, unit, price, stock, status) VALUES

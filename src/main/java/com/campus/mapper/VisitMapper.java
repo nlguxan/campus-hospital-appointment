@@ -38,4 +38,18 @@ public interface VisitMapper {
 
     @Update("UPDATE t_visit SET status = #{status} WHERE id = #{id}")
     int updateStatus(@Param("id") Long id, @Param("status") String status);
+
+    /** 管理员按条件组合查询就诊记录 */
+    @Select("<script>" + JOIN_SELECT +
+            "WHERE 1=1 " +
+            "<if test='date != null'> AND DATE(v.visit_time) = #{date} </if>" +
+            "<if test='doctorId != null'> AND v.doctor_id = #{doctorId} </if>" +
+            "<if test='patientId != null'> AND v.patient_id = #{patientId} </if>" +
+            "<if test='status != null and status != \"\"'> AND v.status = #{status} </if>" +
+            "ORDER BY v.visit_time DESC" +
+            "</script>")
+    List<Visit> selectByCondition(@Param("date") java.time.LocalDate date,
+                                  @Param("doctorId") Long doctorId,
+                                  @Param("patientId") Long patientId,
+                                  @Param("status") String status);
 }

@@ -112,6 +112,10 @@ public class MedicalRecordService {
         if (itemName == null || itemName.isBlank()) {
             throw new BizException("检查项目不能为空");
         }
+        // 检查费用不可为负数或零(为空时按服务端默认值处理)
+        if (fee != null && fee.signum() <= 0) {
+            throw new BizException("检查费用必须大于0");
+        }
         CheckReport report = new CheckReport();
         report.setVisitId(visitId);
         report.setPatientId(visit.getPatientId());
@@ -148,10 +152,14 @@ public class MedicalRecordService {
         checkReportMapper.updateResult(reportId, result.trim(), Constants.REPORT_DONE);
     }
 
-    /** 医生结束本次就诊：就诊记录与预约单置为"已完成" */
+    /** 医生结束本次就诊：就诊记录与预约单置为"已完成"(须先完成问诊：主诉与诊断必填) */
     @Transactional
     public void finishVisit(Long visitId) {
         Visit visit = getVisit(visitId);
+        if (visit.getComplaints() == null || visit.getComplaints().isBlank()
+                || visit.getDiagnosis() == null || visit.getDiagnosis().isBlank()) {
+            throw new BizException("请先填写主诉与诊断，再结束就诊");
+        }
         visitMapper.updateStatus(visitId, Constants.VISIT_FINISHED);
         appointmentMapper.updateStatus(visit.getAppointmentId(), Constants.APPT_FINISHED, LocalDateTime.now());
     }

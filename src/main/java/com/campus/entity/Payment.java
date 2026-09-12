@@ -26,7 +26,7 @@ public class Payment {
     /** 总金额 */
     private BigDecimal totalAmount;
 
-    /** 状态 待缴费/已缴费/已退款 */
+    /** 状态 待缴费/已缴费/已取消 */
     private String status;
 
     /** 创建时间 */

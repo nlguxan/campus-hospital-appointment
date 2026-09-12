@@ -3,8 +3,10 @@ package com.campus.controller;
 import com.campus.common.AuthUtil;
 import com.campus.common.Result;
 import com.campus.dto.CreateAppointmentDTO;
+import com.campus.dto.StatisticsVO;
 import com.campus.dto.UserVO;
 import com.campus.entity.Appointment;
+import com.campus.entity.Visit;
 import com.campus.service.AppointmentService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,5 +59,23 @@ public class AppointmentController {
                                            HttpSession session) {
         AuthUtil.requireAdmin(session);
         return Result.ok(appointmentService.queryRecords(date, deptId, doctorId, patientId, status));
+    }
+
+    /** 管理员：就诊记录查询 */
+    @GetMapping("/admin/visits")
+    public Result<List<Visit>> queryVisits(@RequestParam(required = false) LocalDate date,
+                                          @RequestParam(required = false) Long doctorId,
+                                          @RequestParam(required = false) Long patientId,
+                                          @RequestParam(required = false) String status,
+                                          HttpSession session) {
+        AuthUtil.requireAdmin(session);
+        return Result.ok(appointmentService.queryVisits(date, doctorId, patientId, status));
+    }
+
+    /** 管理员：统计报表 */
+    @GetMapping("/admin/statistics")
+    public Result<StatisticsVO> statistics(HttpSession session) {
+        AuthUtil.requireAdmin(session);
+        return Result.ok(appointmentService.statistics());
     }
 }

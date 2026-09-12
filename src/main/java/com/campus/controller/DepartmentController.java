@@ -10,7 +10,6 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -78,8 +77,8 @@ public class DepartmentController {
         doctor.setTitle(dto.getTitle());
         doctor.setSpecialty(dto.getSpecialty());
         doctor.setIntro(dto.getIntro());
-        doctor.setRegFee(dto.getRegFee() == null ? BigDecimal.ZERO : dto.getRegFee());
-        doctor.setDailyQuota(dto.getDailyQuota() == null ? 30 : dto.getDailyQuota());
+        doctor.setRegFee(dto.getRegFee());
+        doctor.setDailyQuota(dto.getDailyQuota());
         departmentService.saveDoctor(doctor, dto.getUsername(), dto.getPassword());
         return Result.ok();
     }

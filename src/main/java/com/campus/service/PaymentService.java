@@ -2,8 +2,10 @@ package com.campus.service;
 
 import com.campus.common.BizException;
 import com.campus.common.Constants;
+import com.campus.entity.Appointment;
 import com.campus.entity.Payment;
 import com.campus.entity.PaymentItem;
+import com.campus.mapper.AppointmentMapper;
 import com.campus.mapper.PaymentItemMapper;
 import com.campus.mapper.PaymentMapper;
 import com.campus.mapper.PrescriptionMapper;
@@ -30,6 +32,9 @@ public class PaymentService {
 
     @Autowired
     private PrescriptionMapper prescriptionMapper;
+
+    @Autowired
+    private AppointmentMapper appointmentMapper;
 
     /** 病人当前待缴费列表 */
     public List<Payment> listPending(Long patientId) {
@@ -62,16 +67,33 @@ public class PaymentService {
         }
     }
 
-    /** 病人退费/退药：置为"已退款"，药品类退药回补库存并取消处方(初始版本简化实现) */
+    /**
+     * 病人申请退费：仅"挂号费"支持退费(药品费、检查费不可退)。
+     * 退费成功后缴费单置为"已取消"，并联动将对应预约单置为"已取消"；
+     * "已完成"的预约不允许退费。
+     */
     @Transactional
     public void refund(Long paymentId, Long patientId) {
         Payment payment = paymentMapper.selectById(paymentId);
         if (payment == null || !payment.getPatientId().equals(patientId)) {
             throw new BizException("缴费单不存在");
         }
-        if (!Constants.PAY_PAID.equals(payment.getStatus())) {
-            throw new BizException("仅已缴费单据可退费");
+        if (!Constants.PAY_TYPE_REG.equals(payment.getPayType())) {
+            throw new BizException("仅挂号费支持退费");
         }
-        paymentMapper.updateStatus(paymentId, Constants.PAY_REFUNDED, LocalDateTime.now());
+        if (!Constants.PAY_PAID.equals(payment.getStatus())) {
+            throw new BizException("仅已缴费的单据可退费");
+        }
+        Appointment appt = appointmentMapper.selectById(payment.getOrderId());
+        if (appt == null) {
+            throw new BizException("关联预约单不存在");
+        }
+        if (Constants.APPT_FINISHED.equals(appt.getStatus())) {
+            throw new BizException("该预约已完成就诊，不可退费");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        paymentMapper.updateStatus(paymentId, Constants.PAY_CANCELED, now);
+        // 联动：预约单置为"已取消"
+        appointmentMapper.updateStatus(appt.getId(), Constants.APPT_CANCELED, now);
     }
 }

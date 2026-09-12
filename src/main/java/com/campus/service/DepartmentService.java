@@ -46,11 +46,15 @@ public class DepartmentService {
         if (department.getName() == null || department.getName().isBlank()) {
             throw new BizException("科室名称不能为空");
         }
+        if (department.getLocation() == null || department.getLocation().isBlank()) {
+            throw new BizException("科室地址不能为空");
+        }
         Department exist = departmentMapper.selectByName(department.getName().trim());
         if (exist != null && (department.getId() == null || !exist.getId().equals(department.getId()))) {
             throw new BizException("科室名称已存在");
         }
         department.setName(department.getName().trim());
+        department.setLocation(department.getLocation().trim());
         if (department.getId() == null) {
             departmentMapper.insert(department);
         } else {
@@ -79,9 +83,20 @@ public class DepartmentService {
         return doctorMapper.selectById(id);
     }
 
-    /** 新增医生：由管理员创建医生账户(无需审核)并关联科室；编辑医生：仅更新档案 */
+    /** 新增医生：由管理员创建医生账户(无需审核)并关联科室；编辑医生：更新档案并同步姓名 */
     @Transactional
     public void saveDoctor(Doctor doctor, String username, String password) {
+        if (doctor.getDeptId() == null) {
+            throw new BizException("请选择所属科室");
+        }
+        // 挂号费必填且大于0
+        if (doctor.getRegFee() == null || doctor.getRegFee().signum() <= 0) {
+            throw new BizException("请填写挂号费，且必须大于0");
+        }
+        // 每日可约号源上限必填且大于0
+        if (doctor.getDailyQuota() == null || doctor.getDailyQuota() <= 0) {
+            throw new BizException("请填写每日可约号源上限，且必须大于0");
+        }
         if (doctor.getId() == null) {
             if (username == null || username.isBlank()) {
                 throw new BizException("用户名不能为空");
@@ -99,15 +114,17 @@ public class DepartmentService {
             user.setPhone("13700000000");
             userMapper.insert(user);
             doctor.setUserId(user.getId());
-            if (doctor.getRegFee() == null) {
-                doctor.setRegFee(java.math.BigDecimal.ZERO);
-            }
-            if (doctor.getDailyQuota() == null) {
-                doctor.setDailyQuota(30);
-            }
             doctorMapper.insert(doctor);
         } else {
+            Doctor existing = doctorMapper.selectById(doctor.getId());
+            if (existing == null) {
+                throw new BizException("医生不存在");
+            }
             doctorMapper.update(doctor);
+            // 同步真实姓名到用户表(否则编辑"医生姓名"不生效)
+            if (doctor.getRealName() != null && !doctor.getRealName().isBlank()) {
+                userMapper.updateRealName(existing.getUserId(), doctor.getRealName().trim());
+            }
         }
     }
 

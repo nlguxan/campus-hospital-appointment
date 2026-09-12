@@ -29,6 +29,13 @@ public interface UserMapper {
     @Select("SELECT * FROM t_user ORDER BY id")
     List<User> selectAll();
 
+    /** 排除指定状态的用户列表(用于"全部用户"不显示"待审核"注册) */
+    @Select("SELECT * FROM t_user WHERE status != #{status} ORDER BY id")
+    List<User> selectAllExcludingStatus(String status);
+
+    @Select("SELECT * FROM t_user WHERE role = #{role} AND status != #{status} ORDER BY id")
+    List<User> selectByRoleExcludingStatus(@Param("role") String role, @Param("status") String status);
+
     @Update("UPDATE t_user SET status = #{status} WHERE id = #{id}")
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 
@@ -37,4 +44,12 @@ public interface UserMapper {
 
     @Update("UPDATE t_user SET last_login = #{lastLogin} WHERE id = #{id}")
     int updateLastLogin(@Param("id") Long id, @Param("lastLogin") LocalDateTime lastLogin);
+
+    /** 同步真实姓名(编辑医生档案时使用) */
+    @Update("UPDATE t_user SET real_name = #{realName} WHERE id = #{id}")
+    int updateRealName(@Param("id") Long id, @Param("realName") String realName);
+
+    /** 删除用户(审核不通过时删除其注册申请) */
+    @Delete("DELETE FROM t_user WHERE id = #{id}")
+    int deleteById(Long id);
 }

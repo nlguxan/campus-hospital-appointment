@@ -24,7 +24,5 @@ public class RegisterDTO {
 
     private String phone;
 
-    private String address;
-
     private String allergy;
 }

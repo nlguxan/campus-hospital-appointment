@@ -25,10 +25,10 @@
                 <tbody>
                 <tr v-for="p in history" :key="p.id">
                     <td>{{ p.payType }}</td><td>{{ money(p.totalAmount) }}</td><td>{{ fmt(p.createTime) }}</td>
-                    <td><span class="badge" :class="p.status==='已缴费'?'green':p.status==='已退款'?'gray':'blue'">{{ p.status }}</span></td>
+                    <td><span class="badge" :class="p.status==='已缴费'?'green':p.status==='已取消'?'gray':'blue'">{{ p.status }}</span></td>
                     <td>
                         <button class="btn sm gray" @click="items(p.id)">明细</button>
-                        <button v-if="p.status === '已缴费'" class="btn sm danger" @click="refund(p.id)">申请退费</button>
+                        <button v-if="p.status === '已缴费' && p.payType === '挂号'" class="btn sm danger" @click="refund(p.id)">申请退费</button>
                     </td>
                 </tr>
                 </tbody>

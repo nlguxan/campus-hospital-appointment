@@ -44,6 +44,16 @@ public class MedicineService {
         if (exist != null && (medicine.getId() == null || !exist.getId().equals(medicine.getId()))) {
             throw new BizException("药品名称已存在");
         }
+        // 单价必填且不可为负数
+        if (medicine.getPrice() == null) {
+            throw new BizException("请填写单价");
+        }
+        if (medicine.getPrice().signum() < 0) {
+            throw new BizException("单价不能为负数");
+        }
+        if (medicine.getStock() != null && medicine.getStock() < 0) {
+            throw new BizException("库存不能为负数");
+        }
         medicine.setName(medicine.getName().trim());
         if (medicine.getStatus() == null) {
             medicine.setStatus(Constants.MEDICINE_ON);
@@ -90,6 +100,16 @@ public class MedicineService {
         Material exist = materialMapper.selectByName(material.getName().trim());
         if (exist != null && (material.getId() == null || !exist.getId().equals(material.getId()))) {
             throw new BizException("物资名称已存在");
+        }
+        // 数量与单价必填，且不可为负数
+        if (material.getQuantity() == null || material.getPrice() == null) {
+            throw new BizException("数量或单价未填写");
+        }
+        if (material.getPrice().signum() < 0) {
+            throw new BizException("单价不能为负数");
+        }
+        if (material.getQuantity() < 0) {
+            throw new BizException("数量不能为负数");
         }
         material.setName(material.getName().trim());
         if (material.getId() == null) {

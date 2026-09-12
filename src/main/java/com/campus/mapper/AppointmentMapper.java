@@ -13,7 +13,9 @@ public interface AppointmentMapper {
     String JOIN_SELECT =
             "SELECT a.id, a.patient_id, a.doctor_id, a.dept_id, a.appoint_date, a.time_slot, a.queue_no, " +
             "a.reg_fee, a.status, a.create_time, a.cancel_time, " +
-            "u.real_name AS patient_name, ud.real_name AS doctor_name, dep.name AS dept_name " +
+            "u.real_name AS patient_name, ud.real_name AS doctor_name, dep.name AS dept_name, " +
+            "(SELECT p.status FROM t_payment p WHERE p.order_id = a.id AND p.pay_type = '挂号' " +
+            " ORDER BY p.id DESC LIMIT 1) AS pay_status " +
             "FROM t_appointment a " +
             "LEFT JOIN t_patient p ON a.patient_id = p.id " +
             "LEFT JOIN t_user u ON p.user_id = u.id " +
@@ -32,9 +34,9 @@ public interface AppointmentMapper {
     @Select(JOIN_SELECT + "WHERE a.patient_id = #{patientId} ORDER BY a.create_time DESC")
     List<Appointment> selectByPatient(Long patientId);
 
-    /** 医生当日候诊队列：当日该医生“已预约”的号，按就诊序号升序 */
+    /** 医生当日候诊队列：当日该医生“已预约”的号，先按时段升序、同时段再按就诊序号升序 */
     @Select(JOIN_SELECT + "WHERE a.doctor_id = #{doctorId} AND a.appoint_date = #{date} AND a.status = '已预约' " +
-            "ORDER BY a.queue_no ASC")
+            "ORDER BY a.time_slot ASC, a.queue_no ASC")
     List<Appointment> selectQueue(@Param("doctorId") Long doctorId, @Param("date") LocalDate date);
 
     /** 某医生某日期“占号”数量(已预约/就诊中)，用于校验每日可约上线 */

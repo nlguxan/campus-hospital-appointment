@@ -14,7 +14,7 @@
                     <td>{{ money(a.regFee) }}</td>
                     <td><span class="badge" :class="stClass(a.status)">{{ a.status }}</span></td>
                     <td>
-                        <router-link class="btn sm" to="/patient/payment">去缴费</router-link>
+                        <router-link v-if="a.payStatus === '待缴费'" class="btn sm" to="/patient/payment">去缴费</router-link>
                         <button v-if="a.status === '已预约'" class="btn sm danger" @click="cancel(a.id)">取消</button>
                     </td>
                 </tr>

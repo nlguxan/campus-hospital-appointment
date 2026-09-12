@@ -3,8 +3,8 @@
         <div class="card">
             <h3>科室管理</h3>
             <div class="inline">
-                <input v-model="deptForm.name" placeholder="科室名称" style="width:180px">
-                <input v-model="deptForm.location" placeholder="位置" style="width:160px">
+                <input v-model="deptForm.name" placeholder="科室名称 *" style="width:180px">
+                <input v-model="deptForm.location" placeholder="科室地址 *" style="width:160px">
                 <input v-model="deptForm.description" placeholder="简介" style="width:260px">
                 <button class="btn sm" @click="saveDept">新增/保存科室</button>
                 <button class="btn sm gray" @click="resetDept">清空</button>
@@ -37,8 +37,8 @@
                 <input v-model="docForm.intro" placeholder="简介" style="width:140px">
             </div>
             <div class="inline">
-                <input v-model.number="docForm.regFee" type="number" placeholder="挂号费" style="width:100px">
-                <input v-model.number="docForm.dailyQuota" type="number" placeholder="日限号(默认30)" style="width:120px">
+                <input v-model.number="docForm.regFee" type="number" placeholder="挂号费 *" style="width:100px">
+                <input v-model.number="docForm.dailyQuota" type="number" placeholder="日限号 *" style="width:120px">
                 <input v-model="docForm.username" placeholder="登录用户名(新增)" style="width:140px">
                 <input v-model="docForm.password" placeholder="登录密码(新增)" style="width:140px">
                 <button class="btn sm" @click="saveDoc">新增/保存医生</button>
@@ -83,6 +83,7 @@ async function load() {
 // ---------- 科室 ----------
 async function saveDept() {
     if (!deptForm.name) { alert('科室名称不能为空'); return }
+    if (!deptForm.location) { alert('科室地址不能为空'); return }
     try { await api.post('/api/admin/departments', deptForm); alert('保存成功'); resetDept(); load() }
     catch (e) { alert(e.message) }
 }
@@ -97,6 +98,12 @@ async function deleteDept(id) {
 // ---------- 医生 ----------
 async function saveDoc() {
     if (!docForm.deptId || !docForm.title) { alert('请填写科室与职称'); return }
+    if (docForm.regFee === '' || docForm.regFee === null || !(Number(docForm.regFee) > 0)) {
+        alert('请填写挂号费，且必须大于0'); return
+    }
+    if (docForm.dailyQuota === '' || docForm.dailyQuota === null || !(Number(docForm.dailyQuota) > 0)) {
+        alert('请填写每日可约号源上限，且必须大于0'); return
+    }
     try { await api.post('/api/admin/doctors', docForm); alert('保存成功'); resetDoc(); load() }
     catch (e) { alert(e.message) }
 }
