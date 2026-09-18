@@ -1,9 +1,8 @@
 import axios from 'axios'
 
-// 后端统一返回 {code:200,msg,data}；成功则直接返回 data，失败抛出 Error(msg)
 const http = axios.create({
     baseURL: '',
-    withCredentials: true, // 携带会话 Cookie(后端为 HttpSession 鉴权)
+    withCredentials: true,
     timeout: 15000
 })
 

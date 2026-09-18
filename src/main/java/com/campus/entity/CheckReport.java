@@ -27,9 +27,7 @@ public class CheckReport {
 
     private LocalDateTime createTime;
 
-    /** 病人姓名(展示用，关联查询填充) */
     private String patientName;
 
-    /** 医生姓名(展示用，关联查询填充) */
     private String doctorName;
 }

@@ -19,7 +19,6 @@ import java.util.Map;
 
 /**
  * 就诊与病历控制器：医生病历录入/检查项目；病人病历与检查报告查询。
- * 对应功能点 2-2、1-4。
  */
 @RestController
 @RequestMapping("/api")

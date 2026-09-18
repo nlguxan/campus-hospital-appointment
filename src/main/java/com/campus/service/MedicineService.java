@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 药品与物资管理服务：药品/物资增删改查、库存补充，为医生开方提供药品基础数据。
- * 对应功能点 3-4。
  */
 @Service
 public class MedicineService {

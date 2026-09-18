@@ -24,6 +24,5 @@ public class PrescriptionItem {
 
     private BigDecimal amount;
 
-    /** 药品名称(展示用，关联查询填充) */
     private String medicineName;
 }

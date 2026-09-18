@@ -17,7 +17,6 @@ import java.util.Map;
 
 /**
  * 账户管理控制器：病人注册/登录/注销；管理员用户审核与账户管理。
- * 对应功能点 1-1、3-1。
  */
 @RestController
 @RequestMapping("/api")

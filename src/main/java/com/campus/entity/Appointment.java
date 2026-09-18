@@ -38,12 +38,9 @@ public class Appointment {
 
     private LocalDateTime cancelTime;
 
-    /** 病人姓名(展示用，关联查询填充) */
     private String patientName;
 
-    /** 医生姓名(展示用，关联查询填充) */
     private String doctorName;
 
-    /** 科室名称(展示用，关联查询填充) */
     private String deptName;
 }

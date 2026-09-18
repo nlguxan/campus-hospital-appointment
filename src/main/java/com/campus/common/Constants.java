@@ -44,7 +44,6 @@ public final class Constants {
     // ---------- 缴费单状态 ----------
     public static final String PAY_PENDING = "待缴费";
     public static final String PAY_PAID = "已缴费";
-    /** 缴费单终态：预约被取消、或已缴费后申请退费，均归为"已取消" */
     public static final String PAY_CANCELED = "已取消";
 
     // ---------- 缴费类型 ----------

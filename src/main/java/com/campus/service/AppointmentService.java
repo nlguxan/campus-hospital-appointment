@@ -25,7 +25,6 @@ import java.util.List;
 
 /**
  * 预约挂号服务：号源校验、预约/取消、病人预约查询、管理员组合查询。
- * 对应功能点 1-2、3-3。
  */
 @Service
 public class AppointmentService {
@@ -101,11 +100,11 @@ public class AppointmentService {
         item.setItemName("挂号费-" + appt.getTimeSlot());
         item.setAmount(payment.getTotalAmount());
         paymentItemMapper.insert(item);
+        public void cancel(Long appointmentId, Long patientId) {
     }
 
     /** 病人取消预约：仅"已预约"状态可取消；联动将该预约对应的挂号费缴费单一并置为"已取消" */
     @Transactional
-    public void cancel(Long appointmentId, Long patientId) {
         Appointment appt = appointmentMapper.selectById(appointmentId);
         if (appt == null || !appt.getPatientId().equals(patientId)) {
             throw new BizException("预约单不存在");
@@ -115,7 +114,6 @@ public class AppointmentService {
         }
         LocalDateTime now = LocalDateTime.now();
         appointmentMapper.updateStatus(appt.getId(), Constants.APPT_CANCELED, now);
-        // 联动：挂号费缴费单置为"已取消"(待缴费、已缴费均适用)，避免已取消的挂号仍停留在待缴费列表
         Payment payment = paymentMapper.selectByOrderAndType(appt.getId(), Constants.PAY_TYPE_REG);
         if (payment != null && !Constants.PAY_CANCELED.equals(payment.getStatus())) {
             paymentMapper.updateStatus(payment.getId(), Constants.PAY_CANCELED, now);

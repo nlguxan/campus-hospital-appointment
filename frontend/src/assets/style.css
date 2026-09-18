@@ -57,7 +57,6 @@ tr:hover td { background: #fafbfd; }
 .link-btn { background: none; border: none; color: #fff; cursor: pointer; font-size: 13px; }
 .link-btn.red { color: #e5484d; }
 .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #2f6fed, #5b9df5); }
-/* 用 max-width 而非固定 width，避免在 375px 等窄屏上溢出 */
 .auth-box { width: 100%; max-width: 380px; background: #fff; border-radius: 10px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
 .auth-box h2 { text-align: center; margin-bottom: 20px; color: #2f6fed; }
 .auth-box .tip { text-align: center; font-size: 13px; color: #888; margin-top: 12px; }
@@ -81,7 +80,6 @@ tr:hover td { background: #fafbfd; }
     .topnav .menu a { margin: 0; padding: 4px 6px; font-size: 13px; }
     .topnav .userinfo { font-size: 13px; }
 
-    /* 容器与卡片内边距收窄 */
     .container { margin: 12px auto; padding: 0 10px; }
     .card { padding: 14px; overflow-x: auto; }  /* 宽表格在卡片内横向滚动，不撑破页面 */
 

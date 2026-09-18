@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 病人在线缴费控制器：待缴费列表、支付、缴费明细、退费。
- * 对应功能点 1-3。
  */
 @RestController
 @RequestMapping("/api/payments")

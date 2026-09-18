@@ -27,9 +27,7 @@ public class Visit {
 
     private String diagnosis;
 
-    /** 病人姓名(展示用，关联查询填充) */
     private String patientName;
 
-    /** 医生姓名(展示用，关联查询填充) */
     private String doctorName;
 }

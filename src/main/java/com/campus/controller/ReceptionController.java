@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 医生接诊叫号控制器：候诊队列、叫号、过号处理。
- * 对应功能点 2-1。
  */
 @RestController
 @RequestMapping("/api/doctor")

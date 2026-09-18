@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 科室与医生控制器：病人/医生端浏览科室医生；管理员增删改查科室与医生。
- * 对应功能点 3-2，同时支持 1-2 的科室医生浏览。
  */
 @RestController
 @RequestMapping("/api")

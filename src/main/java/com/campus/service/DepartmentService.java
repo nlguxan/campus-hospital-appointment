@@ -17,7 +17,6 @@ import java.util.List;
 
 /**
  * 基础资料服务：科室管理与医生档案管理，管理员增删改查。
- * 对应功能点 3-2；同时为病人挂号(1-2)提供科室与医生浏览。
  */
 @Service
 public class DepartmentService {

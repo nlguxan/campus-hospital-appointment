@@ -21,7 +21,6 @@ import java.util.List;
 
 /**
  * 账户管理服务：病人注册登录、管理员审核与账户管理。
- * 对应功能点 1-1、3-1。
  */
 @Service
 public class AccountService {

@@ -30,6 +30,5 @@ public class Payment {
 
     private LocalDateTime payTime;
 
-    /** 病人姓名(展示用，关联查询填充) */
     private String patientName;
 }

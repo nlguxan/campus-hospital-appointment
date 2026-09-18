@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 医生处方开具服务：药品检索、库存校验、生成处方与明细、扣减库存、生成缴费单。
- * 对应功能点 2-3。
  */
 @Service
 public class PrescriptionService {

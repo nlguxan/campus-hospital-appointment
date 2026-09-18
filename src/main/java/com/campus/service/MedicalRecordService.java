@@ -14,7 +14,6 @@ import java.util.List;
 
 /**
  * 就诊与病历服务：病历录入、检查项目开具与结果记录、病人病历/报告查询。
- * 对应功能点 2-2、1-4。
  */
 @Service
 public class MedicalRecordService {

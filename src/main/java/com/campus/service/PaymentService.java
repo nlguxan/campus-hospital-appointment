@@ -19,7 +19,6 @@ import java.util.List;
 /**
  * 收费缴费服务：医生开具处方/检查、预约挂号均会生成待缴费单，病人在此完成支付。
  * 支付成功后联动更新相关单据(如处方)状态为"已缴费"。
- * 对应功能点 1-3。
  */
 @Service
 public class PaymentService {

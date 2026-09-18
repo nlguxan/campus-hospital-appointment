@@ -16,7 +16,6 @@ import java.util.List;
 
 /**
  * 处方开具控制器：医生检索药品、提交处方；病人查看自己的处方。
- * 对应功能点 2-3。
  */
 @RestController
 @RequestMapping("/api")

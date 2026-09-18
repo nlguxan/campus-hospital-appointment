@@ -14,7 +14,6 @@ import java.util.Map;
 
 /**
  * 药品与物资管理控制器：管理员维护药品/物资数据与库存。
- * 对应功能点 3-4。
  */
 @RestController
 @RequestMapping("/api")

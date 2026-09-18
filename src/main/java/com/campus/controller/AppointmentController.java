@@ -17,7 +17,6 @@ import java.util.List;
 
 /**
  * 预约挂号控制器：病人预约/取消/我的预约；管理员组合查询。
- * 对应功能点 1-2、3-3。
  */
 @RestController
 @RequestMapping("/api")
