@@ -100,11 +100,11 @@ public class AppointmentService {
         item.setItemName("挂号费-" + appt.getTimeSlot());
         item.setAmount(payment.getTotalAmount());
         paymentItemMapper.insert(item);
-        public void cancel(Long appointmentId, Long patientId) {
     }
 
     /** 病人取消预约：仅"已预约"状态可取消；联动将该预约对应的挂号费缴费单一并置为"已取消" */
     @Transactional
+    public void cancel(Long appointmentId, Long patientId) {
         Appointment appt = appointmentMapper.selectById(appointmentId);
         if (appt == null || !appt.getPatientId().equals(patientId)) {
             throw new BizException("预约单不存在");
