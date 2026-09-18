@@ -13,28 +13,20 @@ import java.util.Map;
 @Data
 public class StatisticsVO {
 
-    /** 预约单总数 */
     private int appointTotal;
 
-    /** 已预约数 */
     private int appointBooked;
 
-    /** 就诊中数 */
     private int appointVisiting;
 
-    /** 已完成数 */
     private int appointFinished;
 
-    /** 已取消数 */
     private int appointCanceled;
 
-    /** 就诊记录总数 */
     private int visitTotal;
 
-    /** 就诊已完成数 */
     private int visitFinished;
 
-    /** 已缴费金额合计 */
     private BigDecimal paidAmount;
 
     /** 各科室预约量：[{deptName, cnt}] */

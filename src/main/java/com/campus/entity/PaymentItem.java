@@ -10,15 +10,11 @@ import java.math.BigDecimal;
 @Data
 public class PaymentItem {
 
-    /** 明细ID */
     private Long id;
 
-    /** 缴费单id */
     private Long paymentId;
 
-    /** 收费项 */
     private String itemName;
 
-    /** 金额 */
     private BigDecimal amount;
 }

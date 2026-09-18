@@ -10,28 +10,21 @@ import java.time.LocalDateTime;
 @Data
 public class Visit {
 
-    /** 就诊记录ID */
     private Long id;
 
-    /** 预约单id */
     private Long appointmentId;
 
-    /** 病人id */
     private Long patientId;
 
-    /** 医生id */
     private Long doctorId;
 
-    /** 就诊时间 */
     private LocalDateTime visitTime;
 
     /** 状态 就诊中/已完成 */
     private String status;
 
-    /** 症状 */
     private String complaints;
 
-    /** 诊断 */
     private String diagnosis;
 
     /** 病人姓名(展示用，关联查询填充) */

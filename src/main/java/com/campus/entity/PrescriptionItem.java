@@ -10,25 +10,18 @@ import java.math.BigDecimal;
 @Data
 public class PrescriptionItem {
 
-    /** 明细ID */
     private Long id;
 
-    /** 处方id */
     private Long prescriptionId;
 
-    /** 药品id */
     private Long medicineId;
 
-    /** 数量 */
     private Integer quantity;
 
-    /** 用法用量 */
     private String usage;
 
-    /** 单价 */
     private BigDecimal price;
 
-    /** 金额 */
     private BigDecimal amount;
 
     /** 药品名称(展示用，关联查询填充) */

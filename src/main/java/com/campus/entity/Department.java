@@ -8,15 +8,11 @@ import lombok.Data;
 @Data
 public class Department {
 
-    /** 科室ID */
     private Long id;
 
-    /** 科室名称(唯一) */
     private String name;
 
-    /** 位置 */
     private String location;
 
-    /** 简介 */
     private String description;
 }

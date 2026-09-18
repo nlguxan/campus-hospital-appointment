@@ -12,7 +12,6 @@ public class SaveDoctorDTO {
 
     private Long id;
 
-    /** 医生真实姓名 */
     private String realName;
 
     /** 新增时必填：登录用户名 */

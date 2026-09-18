@@ -11,10 +11,8 @@ public class Result<T> {
     /** 200 成功，其余为失败 */
     private Integer code;
 
-    /** 提示信息 */
     private String msg;
 
-    /** 响应数据 */
     private T data;
 
     public static <T> Result<T> ok() {

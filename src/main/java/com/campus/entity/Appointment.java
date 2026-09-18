@@ -12,28 +12,20 @@ import java.time.LocalDateTime;
 @Data
 public class Appointment {
 
-    /** 预约单ID */
     private Long id;
 
-    /** 病人id */
     private Long patientId;
 
-    /** 医生id */
     private Long doctorId;
 
-    /** 科室id */
     private Long deptId;
 
-    /** 就诊日期 */
     private LocalDate appointDate;
 
-    /** 就诊时段 */
     private String timeSlot;
 
-    /** 就诊序号 */
     private Integer queueNo;
 
-    /** 挂号费 */
     private BigDecimal regFee;
 
     /** 状态 已预约/就诊中/已取消/已完成 */
@@ -42,10 +34,8 @@ public class Appointment {
     /** 关联挂号费缴费单状态(展示用，关联查询填充)：待缴费/已缴费/已取消 */
     private String payStatus;
 
-    /** 预约时间 */
     private LocalDateTime createTime;
 
-    /** 取消时间 */
     private LocalDateTime cancelTime;
 
     /** 病人姓名(展示用，关联查询填充) */

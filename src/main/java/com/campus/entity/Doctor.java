@@ -10,28 +10,20 @@ import java.math.BigDecimal;
 @Data
 public class Doctor {
 
-    /** 医生ID */
     private Long id;
 
-    /** 关联用户id */
     private Long userId;
 
-    /** 所属科室id */
     private Long deptId;
 
-    /** 职称 */
     private String title;
 
-    /** 擅长 */
     private String specialty;
 
-    /** 简介 */
     private String intro;
 
-    /** 挂号费 */
     private BigDecimal regFee;
 
-    /** 每日可约号源上限 */
     private Integer dailyQuota;
 
     /** 医生真实姓名(展示用，关联查询填充) */

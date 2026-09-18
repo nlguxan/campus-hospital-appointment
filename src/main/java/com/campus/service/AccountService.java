@@ -171,7 +171,6 @@ public class AccountService {
         userMapper.updateStatus(userId, frozen ? Constants.USER_FROZEN : Constants.USER_NORMAL);
     }
 
-    /** 重置密码 */
     public void resetPassword(Long userId, String newPassword) {
         if (newPassword == null || newPassword.length() < 6
                 || !newPassword.matches(".*[A-Za-z].*") || !newPassword.matches(".*\\d.*")) {

@@ -11,10 +11,8 @@ import java.time.LocalDateTime;
 @Data
 public class Payment {
 
-    /** 缴费单ID */
     private Long id;
 
-    /** 病人id */
     private Long patientId;
 
     /** 类型 挂号/药品/检查 */
@@ -23,16 +21,13 @@ public class Payment {
     /** 关联单据id(预约/处方/检查) */
     private Long orderId;
 
-    /** 总金额 */
     private BigDecimal totalAmount;
 
     /** 状态 待缴费/已缴费/已取消 */
     private String status;
 
-    /** 创建时间 */
     private LocalDateTime createTime;
 
-    /** 支付时间 */
     private LocalDateTime payTime;
 
     /** 病人姓名(展示用，关联查询填充) */

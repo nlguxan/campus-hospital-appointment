@@ -10,24 +10,17 @@ import java.time.LocalDateTime;
 @Data
 public class MedicalRecord {
 
-    /** 病历ID */
     private Long id;
 
-    /** 就诊记录id */
     private Long visitId;
 
-    /** 现病史 */
     private String medicalHistory;
 
-    /** 检查建议 */
     private String checkAdvice;
 
-    /** 医嘱 */
     private String treatment;
 
-    /** 病历内容 */
     private String content;
 
-    /** 创建时间 */
     private LocalDateTime createTime;
 }

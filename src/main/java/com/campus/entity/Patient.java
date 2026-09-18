@@ -8,21 +8,15 @@ import lombok.Data;
 @Data
 public class Patient {
 
-    /** 病人ID */
     private Long id;
 
-    /** 关联用户id */
     private Long userId;
 
-    /** 身份证号 */
     private String idCard;
 
-    /** 性别 */
     private String gender;
 
-    /** 年龄 */
     private Integer age;
 
-    /** 过敏史 */
     private String allergy;
 }

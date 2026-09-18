@@ -10,28 +10,21 @@ import java.time.LocalDateTime;
 @Data
 public class CheckReport {
 
-    /** 报告ID */
     private Long id;
 
-    /** 就诊记录id */
     private Long visitId;
 
-    /** 病人id */
     private Long patientId;
 
-    /** 开具医生id */
     private Long doctorId;
 
-    /** 检查项目 */
     private String itemName;
 
-    /** 检查结果 */
     private String result;
 
     /** 状态 待出/已出 */
     private String status;
 
-    /** 报告生成时间 */
     private LocalDateTime createTime;
 
     /** 病人姓名(展示用，关联查询填充) */
