@@ -34,3 +34,17 @@ build/
 
 ### Office 临时锁文件(Word/Excel 打开文档时生成) ###
 ~$*
+
+### 图表/截图/视频生成过程的中间产物（非交付物） ###
+_figs/
+_ui/
+_fiximg/
+_video/
+_pbimg/
+_*.py
+
+### Office 临时锁文件 ###
+~$*
+
+### 演示视频（体积超 GitHub 100MB 上限，单独提交） ###
+video/
